@@ -1,11 +1,10 @@
-﻿
-using AgroStock.Models;
+﻿using AgroStock.Models;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace AgroStock.Data
 {
-    public class ApplicationDbContext : IdentityDbContext
+    public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     {
         public ApplicationDbContext(
             DbContextOptions<ApplicationDbContext> options)
@@ -13,21 +12,15 @@ namespace AgroStock.Data
         {
         }
 
-        // Tablas principales del inventario
         public DbSet<Producto> Productos { get; set; }
-
         public DbSet<Ubicacion> Ubicaciones { get; set; }
-
         public DbSet<Lote> Lotes { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
 
-            // =====================================
-            // CONFIGURACION DE PRODUCTO
-            // =====================================
-
+            // PRODUCTO
             modelBuilder.Entity<Producto>(entity =>
             {
                 entity.ToTable("Producto");
@@ -47,10 +40,7 @@ namespace AgroStock.Data
                     .HasDatabaseName("UQ_Producto_Nombre");
             });
 
-            // =====================================
-            // CONFIGURACION DE UBICACION
-            // =====================================
-
+            // UBICACION
             modelBuilder.Entity<Ubicacion>(entity =>
             {
                 entity.ToTable("Ubicacion");
@@ -67,10 +57,7 @@ namespace AgroStock.Data
                     .HasDatabaseName("UQ_Ubicacion_Nombre");
             });
 
-            // =====================================
-            // CONFIGURACION DE LOTE
-            // =====================================
-
+            // LOTE
             modelBuilder.Entity<Lote>(entity =>
             {
                 entity.ToTable("Lote", table =>
@@ -121,14 +108,12 @@ namespace AgroStock.Data
                 entity.Property(l => l.Comentarios)
                     .HasMaxLength(250);
 
-                // Relacion Lote - Producto
                 entity.HasOne(l => l.Producto)
                     .WithMany(p => p.Lotes)
                     .HasForeignKey(l => l.IdProducto)
                     .OnDelete(DeleteBehavior.Restrict)
                     .HasConstraintName("FK_Lote_Producto");
 
-                // Relacion Lote - Ubicacion
                 entity.HasOne(l => l.Ubicacion)
                     .WithMany(u => u.Lotes)
                     .HasForeignKey(l => l.IdUbicacion)
