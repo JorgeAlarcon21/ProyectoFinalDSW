@@ -1,4 +1,5 @@
-using AgroStock.Data;
+using AgroStock.Services;
+using AgroStock.Services;using AgroStock.Data;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -37,6 +38,7 @@ builder.Services.AddAuthorization();
 
 builder.Services.AddControllersWithViews();
 builder.Services.AddRazorPages();
+builder.Services.AddScoped<SalidaService>();
 
 var app = builder.Build();
 

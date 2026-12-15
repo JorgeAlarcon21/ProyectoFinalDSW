@@ -1,0 +1,100 @@
+﻿@model AgroStock.Models.Lote
+
+@{
+    ViewData["Title"] = "Eliminar lote";
+}
+
+<div class="container mt-4">
+
+    <h2 class="fw-bold text-danger">
+        Eliminar lote
+    </h2>
+
+    <p class="text-muted">
+        Confirme la eliminación del lote seleccionado.
+    </p>
+
+    <div class="alert alert-warning">
+        <strong>Advertencia:</strong>
+        Esta operación eliminará permanentemente el lote
+        del inventario. No se podrá deshacer.
+    </div>
+
+    <div class="card shadow-sm">
+
+        <div class="card-header bg-danger text-white">
+            <h5 class="mb-0">
+                Lote: @Model.CodigoLote
+            </h5>
+        </div>
+
+        <div class="card-body">
+
+            <dl class="row">
+
+                <dt class="col-sm-4">Código del lote</dt>
+                <dd class="col-sm-8">@Model.CodigoLote</dd>
+
+                <dt class="col-sm-4">Producto</dt>
+                <dd class="col-sm-8">@Model.Producto.Nombre</dd>
+
+                <dt class="col-sm-4">Ubicación</dt>
+                <dd class="col-sm-8">@Model.Ubicacion.Nombre</dd>
+
+                <dt class="col-sm-4">Fecha de ingreso</dt>
+                <dd class="col-sm-8">
+                    @Model.FechaIngreso.ToString("dd/MM/yyyy")
+                </dd>
+
+                <dt class="col-sm-4">Última fumigación</dt>
+                <dd class="col-sm-8">
+                    @(Model.UltimaFumigacion?.ToString("dd/MM/yyyy") ?? "Sin registro")
+                </dd>
+
+                <dt class="col-sm-4">Calidad</dt>
+                <dd class="col-sm-8">@Model.Calidad</dd>
+
+                <dt class="col-sm-4">Estado</dt>
+                <dd class="col-sm-8">
+                    @(Model.Estado == "MP"
+                        ? "Materia prima (MP)"
+                        : "Producto terminado (PT)")
+                </dd>
+
+                <dt class="col-sm-4">Stock disponible</dt>
+                <dd class="col-sm-8 fw-bold text-danger">
+                    @Model.Stock.ToString("N2") kg
+                </dd>
+
+                <dt class="col-sm-4">Comentarios</dt>
+                <dd class="col-sm-8">
+                    @(string.IsNullOrWhiteSpace(Model.Comentarios)
+                        ? "Sin comentarios"
+                        : Model.Comentarios)
+                </dd>
+
+            </dl>
+
+            <hr />
+
+            <form asp-action="Delete"
+                  asp-route-id="@Model.IdLote"
+                  method="post">
+
+                <button type="submit"
+                        class="btn btn-danger">
+                    Confirmar eliminación
+                </button>
+
+                <a asp-action="Index"
+                   class="btn btn-secondary">
+                    Cancelar
+                </a>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>

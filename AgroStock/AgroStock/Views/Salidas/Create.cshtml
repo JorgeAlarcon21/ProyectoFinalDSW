@@ -1,0 +1,267 @@
+﻿
+@using System.Globalization
+@model List<AgroStock.Models.Lote>
+
+@{
+    ViewData["Title"] = "Registrar salida";
+}
+
+<div class="container mt-4">
+
+    <h2 class="fw-bold text-success">
+        Registrar salida de inventario
+    </h2>
+
+    <p class="text-muted">
+        Seleccione los lotes y las cantidades que desea retirar.
+    </p>
+
+    <div id="mensajeSalida"
+         class="alert d-none"
+         role="status"
+         aria-live="polite">
+    </div>
+
+    <form id="frmSalida"
+          asp-controller="Salidas"
+          asp-action="Registrar"
+          asp-antiforgery="true"
+          method="post"
+          novalidate>
+
+        <fieldset id="controlesSalida">
+
+            <!-- SELECCION DE LOTES -->
+
+            <div class="card shadow-sm mb-4">
+
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">Selección de lotes</h5>
+                </div>
+
+                <div class="card-body">
+
+                    <div class="row">
+
+                        <div class="col-md-6 mb-3">
+
+                            <label for="loteSeleccionado"
+                                   class="form-label fw-bold">
+                                Lote disponible
+                            </label>
+
+                            <select id="loteSeleccionado"
+                                    class="form-select">
+
+                                <option value="">
+                                    Seleccione un lote
+                                </option>
+
+                                @foreach (var lote in Model)
+                                {
+                                    <option value="@lote.IdLote"
+                                            data-codigo="@lote.CodigoLote"
+                                            data-producto="@lote.Producto.Nombre"
+                                            data-ubicacion="@lote.Ubicacion.Nombre"
+                                            data-stock="@lote.Stock.ToString("F2", CultureInfo.InvariantCulture)">
+
+                                        @lote.CodigoLote -
+                                        @lote.Producto.Nombre -
+                                        @lote.Ubicacion.Nombre
+                                        (@lote.Stock.ToString("N2") kg)
+
+                                    </option>
+                                }
+
+                            </select>
+
+                        </div>
+
+                        <div class="col-md-3 mb-3">
+
+                            <label for="stockDisponible"
+                                   class="form-label fw-bold">
+                                Stock disponible (kg)
+                            </label>
+
+                            <input id="stockDisponible"
+                                   class="form-control bg-light"
+                                   value="0.00"
+                                   readonly />
+
+                        </div>
+
+                        <div class="col-md-3 mb-3">
+
+                            <label for="cantidadSalida"
+                                   class="form-label fw-bold">
+                                Cantidad de salida (kg)
+                            </label>
+
+                            <input id="cantidadSalida"
+                                   type="number"
+                                   min="0.01"
+                                   step="0.01"
+                                   class="form-control"
+                                   placeholder="0.00" />
+
+                        </div>
+
+                    </div>
+
+                    <button type="button"
+                            id="btnAgregar"
+                            class="btn btn-success">
+                        + Agregar al carrito
+                    </button>
+
+                </div>
+
+            </div>
+
+            <!-- CARRITO DE SALIDA -->
+
+            <div class="card shadow-sm mb-4">
+
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">Carrito de salida</h5>
+                </div>
+
+                <div class="card-body">
+
+                    <div class="table-responsive">
+
+                        <table class="table table-striped
+                                      table-hover align-middle">
+
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Código</th>
+                                    <th>Producto</th>
+                                    <th>Ubicación</th>
+                                    <th class="text-end">Stock actual</th>
+                                    <th class="text-end">Cantidad</th>
+                                    <th class="text-end">Saldo restante</th>
+                                    <th class="text-center">Acciones</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="tablaCarrito">
+                                <tr>
+                                    <td colspan="7"
+                                        class="text-center text-muted py-4">
+                                        No hay lotes agregados al carrito.
+                                    </td>
+                                </tr>
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                    <div class="row mt-3">
+
+                        <div class="col-md-6 mb-2">
+
+                            <div class="card border-success">
+                                <div class="card-body">
+
+                                    <p class="text-muted mb-1">
+                                        Lotes seleccionados
+                                    </p>
+
+                                    <h3 id="totalLotes"
+                                        class="fw-bold text-success mb-0">
+                                        0
+                                    </h3>
+
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <div class="col-md-6 mb-2">
+
+                            <div class="card border-success">
+                                <div class="card-body">
+
+                                    <p class="text-muted mb-1">
+                                        Cantidad total de salida
+                                    </p>
+
+                                    <h3 id="totalCantidad"
+                                        class="fw-bold text-success mb-0">
+                                        0.00 kg
+                                    </h3>
+
+                                </div>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- OBSERVACIONES -->
+
+            <div class="card shadow-sm mb-4">
+
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">Información adicional</h5>
+                </div>
+
+                <div class="card-body">
+
+                    <label for="observaciones"
+                           class="form-label fw-bold">
+                        Observaciones
+                    </label>
+
+                    <textarea id="observaciones"
+                              class="form-control"
+                              rows="3"
+                              maxlength="250"
+                              placeholder="Ingrese comentarios de la operación..."></textarea>
+
+                </div>
+
+            </div>
+
+            <!-- BOTONES -->
+
+            <div class="d-flex gap-2 mb-4">
+
+                <button type="submit"
+                        id="btnConfirmar"
+                        class="btn btn-success"
+                        disabled>
+                    Confirmar salida de inventario
+                </button>
+
+                <button type="button"
+                        id="btnVaciar"
+                        class="btn btn-outline-danger">
+                    Vaciar carrito
+                </button>
+
+                <a asp-controller="Lotes"
+                   asp-action="Index"
+                   class="btn btn-secondary">
+                    Cancelar
+                </a>
+
+            </div>
+
+        </fieldset>
+
+    </form>
+
+</div>
+
+@section Scripts {
+    <script src="~/js/salidas.js"
+            asp-append-version="true"></script>
+}

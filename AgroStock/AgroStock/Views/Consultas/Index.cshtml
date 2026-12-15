@@ -1,5 +1,391 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
+﻿
+@model AgroStock.ViewModels.ConsultaLotesViewModel
+
 @{
+    ViewData["Title"] = "Consultas de inventario";
+}
+
+<div class="container mt-4">
+
+    <h2 class="fw-bold text-success">
+        Consultas de inventario
+    </h2>
+
+    <p class="text-muted">
+        Consulta y disponibilidad de lotes agroindustriales.
+    </p>
+
+    <!-- FILTROS DE BUSQUEDA -->
+
+    <div class="card shadow-sm mb-4">
+
+        <div class="card-header bg-success text-white">
+            <h5 class="mb-0">Filtros de búsqueda</h5>
+        </div>
+
+        <div class="card-body">
+
+            <form id="frmConsultas"
+                  asp-controller="Consultas"
+                  asp-action="Index"
+                  data-url="@Url.Action("BuscarJson", "Consultas")"
+                  method="get">
+
+                <div class="row">
+
+                    <div class="col-md-4 mb-3">
+                        <label asp-for="Codigo"
+                               class="form-label fw-bold">
+                            Código del lote
+                        </label>
+
+                        <input asp-for="Codigo"
+                               class="form-control"
+                               placeholder="Ejemplo: LT-001" />
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                        <label asp-for="IdProducto"
+                               class="form-label fw-bold">
+                            Producto
+                        </label>
+
+                        <select asp-for="IdProducto"
+                                asp-items="Model.Productos"
+                                class="form-select">
+                            <option value="">Todos los productos</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                        <label asp-for="IdUbicacion"
+                               class="form-label fw-bold">
+                            Ubicación
+                        </label>
+
+                        <select asp-for="IdUbicacion"
+                                asp-items="Model.Ubicaciones"
+                                class="form-select">
+                            <option value="">Todas las ubicaciones</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                        <label asp-for="Calidad"
+                               class="form-label fw-bold">
+                            Calidad
+                        </label>
+
+                        <select asp-for="Calidad"
+                                class="form-select">
+                            <option value="">Todas las calidades</option>
+                            <option value="Codex">Codex</option>
+                            <option value="Europa">Europa</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                        <label asp-for="Estado"
+                               class="form-label fw-bold">
+                            Estado
+                        </label>
+
+                        <select asp-for="Estado"
+                                class="form-select">
+                            <option value="">Todos los estados</option>
+                            <option value="MP">Materia prima (MP)</option>
+                            <option value="PT">Producto terminado (PT)</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-4 mb-3 d-flex align-items-end gap-2">
+
+                        <button type="submit"
+                                class="btn btn-success">
+                            Buscar
+                        </button>
+
+                        <a id="btnLimpiar"
+                           asp-controller="Consultas"
+                           asp-action="Index"
+                           class="btn btn-secondary">
+                            Limpiar
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    <!-- ESTADO DE LA CONSULTA AJAX -->
+
+    <div id="mensajeConsulta"
+         class="alert alert-info d-none"
+         role="status"
+         aria-live="polite">
+    </div>
+
+    <!-- INDICADORES -->
+
+    <div class="row mb-4">
+
+        <div class="col-md-6 mb-3">
+            <div class="card shadow-sm border-success h-100">
+                <div class="card-body">
+
+                    <p class="text-muted mb-1">
+                        Resultados encontrados
+                    </p>
+
+                    <h3 id="totalRegistros"
+                        class="fw-bold text-success mb-0">
+                        @Model.TotalRegistros
+                    </h3>
+
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 mb-3">
+            <div class="card shadow-sm border-success h-100">
+                <div class="card-body">
+
+                    <p class="text-muted mb-1">
+                        Stock total consultado
+                    </p>
+
+                    <h3 id="stockTotal"
+                        class="fw-bold text-success mb-0">
+                        @Model.StockTotal.ToString("N2") kg
+                    </h3>
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- RESULTADOS -->
+
+    <div class="card shadow-sm">
+
+        <div class="card-header bg-success text-white">
+            <h5 class="mb-0">Resultados de la consulta</h5>
+        </div>
+
+        <div class="card-body">
+
+            <div class="table-responsive">
+
+                <table class="table table-striped table-hover align-middle">
+
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Código</th>
+                            <th>Producto</th>
+                            <th>Ubicación</th>
+                            <th>Fecha de ingreso</th>
+                            <th>Última fumigación</th>
+                            <th>Calidad</th>
+                            <th>Estado</th>
+                            <th class="text-end">Stock (kg)</th>
+                            <th class="text-center">Acciones</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="tablaLotes">
+
+                        @if (Model.Lotes.Count == 0)
+                        {
+                            <tr>
+                                <td colspan="9"
+                                    class="text-center text-muted py-4">
+                                    No se encontraron lotes con los filtros seleccionados.
+                                </td>
+                            </tr>
+                        }
+                        else
+                        {
+                            @foreach (var lote in Model.Lotes)
+                            {
+                                <tr>
+
+                                    <td class="fw-bold">
+                                        @lote.CodigoLote
+                                    </td>
+
+                                    <td>@lote.Producto.Nombre</td>
+
+                                    <td>@lote.Ubicacion.Nombre</td>
+
+                                    <td>
+                                        @lote.FechaIngreso.ToString("dd/MM/yyyy")
+                                    </td>
+
+                                    <td>
+                                        @(lote.UltimaFumigacion?.ToString("dd/MM/yyyy") ?? "Sin registro")
+                                    </td>
+
+                                    <td>
+                                        @if (lote.Calidad == "Europa")
+                                        {
+                                            <span class="badge bg-primary">
+                                                Europa
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-info text-dark">
+                                                Codex
+                                            </span>
+                                        }
+                                    </td>
+
+                                    <td>
+                                        @if (lote.Estado == "MP")
+                                        {
+                                            <span class="badge bg-warning text-dark">
+                                                MP
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-success">
+                                                PT
+                                            </span>
+                                        }
+                                    </td>
+
+                                    <td class="text-end fw-bold">
+                                        @lote.Stock.ToString("N2")
+                                    </td>
+
+                                    <td class="text-center">
+                                        <a asp-controller="Lotes"
+                                           asp-action="Details"
+                                           asp-route-id="@lote.IdLote"
+                                           class="btn btn-outline-primary btn-sm">
+                                            Ver detalle
+                                        </a>
+                                    </td>
+
+                                </tr>
+                            }
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <!-- PAGINACION -->
+
+            <div class="d-flex justify-content-between
+                        align-items-center flex-wrap mt-3">
+
+                <p id="infoPaginacion"
+                   class="text-muted mb-2">
+                    Página @Model.PaginaActual de @Model.TotalPaginas
+                    | Total: @Model.TotalRegistros registros
+                </p>
+
+                <nav aria-label="Paginación de lotes">
+
+                    <ul id="paginacionLotes"
+                        class="pagination mb-2">
+
+                        @if (Model.PaginaActual > 1)
+                        {
+                            <li class="page-item">
+                                <a class="page-link"
+                                   asp-action="Index"
+                                   asp-route-pagina="@(Model.PaginaActual - 1)"
+                                   asp-route-codigo="@Model.Codigo"
+                                   asp-route-idProducto="@Model.IdProducto"
+                                   asp-route-idUbicacion="@Model.IdUbicacion"
+                                   asp-route-calidad="@Model.Calidad"
+                                   asp-route-estado="@Model.Estado">
+                                    Anterior
+                                </a>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="page-item disabled">
+                                <span class="page-link">Anterior</span>
+                            </li>
+                        }
+
+                        @for (
+                            int i = Math.Max(1, Model.PaginaActual - 2);
+                            i <= Math.Min(Model.TotalPaginas, Model.PaginaActual + 2);
+                            i++)
+                        {
+                            <li class="page-item @(i == Model.PaginaActual ? "active" : "")">
+
+                                <a class="page-link"
+                                   asp-action="Index"
+                                   asp-route-pagina="@i"
+                                   asp-route-codigo="@Model.Codigo"
+                                   asp-route-idProducto="@Model.IdProducto"
+                                   asp-route-idUbicacion="@Model.IdUbicacion"
+                                   asp-route-calidad="@Model.Calidad"
+                                   asp-route-estado="@Model.Estado">
+                                    @i
+                                </a>
+
+                            </li>
+                        }
+
+                        @if (Model.PaginaActual < Model.TotalPaginas)
+                        {
+                            <li class="page-item">
+                                <a class="page-link"
+                                   asp-action="Index"
+                                   asp-route-pagina="@(Model.PaginaActual + 1)"
+                                   asp-route-codigo="@Model.Codigo"
+                                   asp-route-idProducto="@Model.IdProducto"
+                                   asp-route-idUbicacion="@Model.IdUbicacion"
+                                   asp-route-calidad="@Model.Calidad"
+                                   asp-route-estado="@Model.Estado">
+                                    Siguiente
+                                </a>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="page-item disabled">
+                                <span class="page-link">Siguiente</span>
+                            </li>
+                        }
+
+                    </ul>
+
+                </nav>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="mt-3">
+        <a asp-controller="Lotes"
+           asp-action="Index"
+           class="btn btn-outline-secondary">
+            Volver a gestión de lotes
+        </a>
+    </div>
+
+</div>
+
+@section Scripts {
+    <script src="~/js/consultas.js"
+            asp-append-version="true"></script>
 }
