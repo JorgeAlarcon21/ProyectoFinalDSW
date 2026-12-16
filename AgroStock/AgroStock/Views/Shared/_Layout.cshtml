@@ -1,51 +1,309 @@
-﻿<!DOCTYPE html>
-<html lang="en">
+﻿@{
+    // Marca como activo el enlace del menu del controlador actual
+    string Activo(params string[] controladores)
+    {
+        var actual = ViewContext.RouteData.Values["controller"]?.ToString();
+        return controladores.Contains(actual) ? "active fw-semibold" : "";
+    }
+}
+<!DOCTYPE html>
+<html lang="es">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
     <title>@ViewData["Title"] - AgroStock</title>
+
     <script type="importmap"></script>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/AgroStock.styles.css" asp-append-version="true" />
+
+    <link rel="stylesheet"
+          href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+
+    <link rel="stylesheet"
+          href="~/css/site.css"
+          asp-append-version="true" />
+
+    <link rel="stylesheet"
+          href="~/AgroStock.styles.css"
+          asp-append-version="true" />
 </head>
+
 <body>
+
     <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
+
+        <nav class="navbar navbar-expand-lg navbar-dark bg-success
+                    border-bottom shadow-sm mb-3">
+
             <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">AgroStock</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
+
+                <!-- NOMBRE DEL SISTEMA -->
+
+                <a class="navbar-brand fw-bold"
+                   asp-area=""
+                   asp-controller="Home"
+                   asp-action="Index">
+                    AgroStock
+                </a>
+
+                <button class="navbar-toggler"
+                        type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#menuPrincipal"
+                        aria-controls="menuPrincipal"
+                        aria-expanded="false"
+                        aria-label="Mostrar menú">
+
                     <span class="navbar-toggler-icon"></span>
+
                 </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
+
+                <div class="navbar-collapse collapse"
+                     id="menuPrincipal">
+
+                    <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+
+                        <!-- INICIO -->
+
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
+
+                            <a class="nav-link text-white"
+                               asp-area=""
+                               asp-controller="Home"
+                               asp-action="Index">
+                                Inicio
+                            </a>
+
                         </li>
+
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <!-- GESTION DE LOTES -->
+
+                            <li class="nav-item">
+
+                                <a class="nav-link text-white @Activo("Lotes")"
+                                   asp-area=""
+                                   asp-controller="Lotes"
+                                   asp-action="Index">
+                                    Lotes
+                                </a>
+
+                            </li>
+
+                            <!-- CONSULTAS DE INVENTARIO -->
+
+                            <li class="nav-item">
+
+                                <a class="nav-link text-white @Activo("Consultas")"
+                                   asp-area=""
+                                   asp-controller="Consultas"
+                                   asp-action="Index">
+                                    Consultas
+                                </a>
+
+                            </li>
+
+                            <!-- SALIDAS DE INVENTARIO -->
+
+                            <li class="nav-item dropdown">
+
+                                <a class="nav-link dropdown-toggle text-white @Activo("Salidas")"
+                                   href="#"
+                                   id="menuSalidas"
+                                   role="button"
+                                   data-bs-toggle="dropdown"
+                                   aria-expanded="false">
+                                    Salidas
+                                </a>
+
+                                <ul class="dropdown-menu"
+                                    aria-labelledby="menuSalidas">
+
+                                    <li>
+
+                                        <a class="dropdown-item"
+                                           asp-area=""
+                                           asp-controller="Salidas"
+                                           asp-action="Index">
+                                            Historial de salidas
+                                        </a>
+
+                                    </li>
+
+                                    @if (User.IsInRole("Administrador"))
+                                    {
+                                        <li>
+                                            <hr class="dropdown-divider" />
+                                        </li>
+
+                                        <li>
+
+                                            <a class="dropdown-item"
+                                               asp-area=""
+                                               asp-controller="Salidas"
+                                               asp-action="Create">
+                                                Registrar salida
+                                            </a>
+
+                                        </li>
+                                    }
+
+                                </ul>
+
+                            </li>
+
+                            <!-- REPORTES DE STOCK -->
+
+                            <li class="nav-item">
+
+                                <a class="nav-link text-white @Activo("Reportes")"
+                                   asp-area=""
+                                   asp-controller="Reportes"
+                                   asp-action="Index">
+                                    Reportes
+                                </a>
+
+                            </li>
+
+                            @if (User.IsInRole("Administrador"))
+                            {
+                                <!-- CATALOGOS (SOLO ADMINISTRADOR) -->
+
+                                <li class="nav-item dropdown">
+
+                                    <a class="nav-link dropdown-toggle text-white @Activo("Productos", "Ubicaciones")"
+                                       href="#"
+                                       id="menuCatalogos"
+                                       role="button"
+                                       data-bs-toggle="dropdown"
+                                       aria-expanded="false">
+                                        Catálogos
+                                    </a>
+
+                                    <ul class="dropdown-menu"
+                                        aria-labelledby="menuCatalogos">
+
+                                        <li>
+                                            <a class="dropdown-item"
+                                               asp-area=""
+                                               asp-controller="Productos"
+                                               asp-action="Index">
+                                                Productos
+                                            </a>
+                                        </li>
+
+                                        <li>
+                                            <a class="dropdown-item"
+                                               asp-area=""
+                                               asp-controller="Ubicaciones"
+                                               asp-action="Index">
+                                                Ubicaciones
+                                            </a>
+                                        </li>
+
+                                    </ul>
+
+                                </li>
+                            }
+                        }
+
+                        <!-- PRIVACIDAD -->
+
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+
+                            <a class="nav-link text-white"
+                               asp-area=""
+                               asp-controller="Home"
+                               asp-action="Privacy">
+                                Privacidad
+                            </a>
+
                         </li>
+
                     </ul>
-                    <partial name="_LoginPartial" />
+
+                    <!-- IDENTIFICACION DEL ROL -->
+
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <div class="me-lg-3 mb-2 mb-lg-0">
+
+                            @if (User.IsInRole("Administrador"))
+                            {
+                                <span class="badge bg-light text-success">
+                                    Administrador
+                                </span>
+                            }
+                            else if (User.IsInRole("Usuario"))
+                            {
+                                <span class="badge bg-light text-success">
+                                    Usuario
+                                </span>
+                            }
+
+                        </div>
+                    }
+
+                    <!-- AUTENTICACION -->
+
+                    <div class="bg-light rounded px-2">
+
+                        <partial name="_LoginPartial" />
+
+                    </div>
+
                 </div>
+
             </div>
+
         </nav>
+
     </header>
+
+    <!-- CONTENIDO PRINCIPAL -->
+
     <div class="container">
+
         <main role="main" class="pb-3">
+
             @RenderBody()
+
         </main>
+
     </div>
 
+    <!-- PIE DE PAGINA -->
+
     <footer class="border-top footer text-muted">
+
         <div class="container">
-            &copy; 2026 - AgroStock - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+
+            &copy; 2026 - AgroStock -
+            Sistema de gestión de inventario agroindustrial
+
+            |
+
+            <a asp-area=""
+               asp-controller="Home"
+               asp-action="Privacy">
+                Privacidad
+            </a>
+
         </div>
+
     </footer>
+
+    <!-- SCRIPTS -->
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
+
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    <script src="~/js/site.js"
+            asp-append-version="true"></script>
+
     @await RenderSectionAsync("Scripts", required: false)
+
 </body>
 </html>
