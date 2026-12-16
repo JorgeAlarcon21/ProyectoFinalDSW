@@ -77,6 +77,7 @@ body {
 .pagination .page-item.active .page-link {
   background-color: var(--agro-verde);
   border-color: var(--agro-verde);
+  color: #fff;
 }
 
 .pagination .page-link {
