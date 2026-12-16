@@ -1,0 +1,67 @@
+﻿@model AgroStock.ViewModels.CatalogoDetalleViewModel
+
+@{
+    ViewData["Title"] = "Eliminar ubicación";
+}
+
+<div class="container mt-4">
+
+    <h2 class="fw-bold text-danger">Eliminar ubicación</h2>
+    <p class="text-muted">Confirme la eliminación de la ubicación seleccionada.</p>
+
+    @if (Model.PuedeEliminarse)
+    {
+        <div class="alert alert-warning">
+            <strong>Advertencia:</strong>
+            Esta operación eliminará permanentemente la ubicación del catálogo. No se podrá deshacer.
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-danger">
+            <strong>No se puede eliminar:</strong>
+            la ubicación tiene @Model.CantidadLotes lote(s) asociado(s).
+            Reasigne o elimine esos lotes antes de eliminar la ubicación.
+        </div>
+    }
+
+    <div class="card shadow-sm">
+
+        <div class="card-header bg-danger text-white">
+            <h5 class="mb-0">Ubicación: @Model.Nombre</h5>
+        </div>
+
+        <div class="card-body">
+
+            <dl class="row">
+                <dt class="col-sm-4">Nombre</dt>
+                <dd class="col-sm-8">@Model.Nombre</dd>
+
+                <dt class="col-sm-4">Lotes asociados</dt>
+                <dd class="col-sm-8">@Model.CantidadLotes</dd>
+            </dl>
+
+            @if (!Model.PuedeEliminarse)
+            {
+                <partial name="_LotesAsociados" model="Model"
+                         view-data='new ViewDataDictionary(ViewData) { { "Columna", "producto" } }' />
+            }
+
+            <hr />
+
+            <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+
+                @if (Model.PuedeEliminarse)
+                {
+                    <button type="submit" class="btn btn-danger">Confirmar eliminación</button>
+                }
+
+                <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>

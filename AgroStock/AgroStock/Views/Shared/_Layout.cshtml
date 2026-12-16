@@ -1,4 +1,11 @@
-﻿
+﻿@{
+    // Marca como activo el enlace del menu del controlador actual
+    string Activo(params string[] controladores)
+    {
+        var actual = ViewContext.RouteData.Values["controller"]?.ToString();
+        return controladores.Contains(actual) ? "active fw-semibold" : "";
+    }
+}
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -75,7 +82,7 @@
 
                             <li class="nav-item">
 
-                                <a class="nav-link text-white"
+                                <a class="nav-link text-white @Activo("Lotes")"
                                    asp-area=""
                                    asp-controller="Lotes"
                                    asp-action="Index">
@@ -88,7 +95,7 @@
 
                             <li class="nav-item">
 
-                                <a class="nav-link text-white"
+                                <a class="nav-link text-white @Activo("Consultas")"
                                    asp-area=""
                                    asp-controller="Consultas"
                                    asp-action="Index">
@@ -101,7 +108,7 @@
 
                             <li class="nav-item dropdown">
 
-                                <a class="nav-link dropdown-toggle text-white"
+                                <a class="nav-link dropdown-toggle text-white @Activo("Salidas")"
                                    href="#"
                                    id="menuSalidas"
                                    role="button"
@@ -145,6 +152,60 @@
                                 </ul>
 
                             </li>
+
+                            <!-- REPORTES DE STOCK -->
+
+                            <li class="nav-item">
+
+                                <a class="nav-link text-white @Activo("Reportes")"
+                                   asp-area=""
+                                   asp-controller="Reportes"
+                                   asp-action="Index">
+                                    Reportes
+                                </a>
+
+                            </li>
+
+                            @if (User.IsInRole("Administrador"))
+                            {
+                                <!-- CATALOGOS (SOLO ADMINISTRADOR) -->
+
+                                <li class="nav-item dropdown">
+
+                                    <a class="nav-link dropdown-toggle text-white @Activo("Productos", "Ubicaciones")"
+                                       href="#"
+                                       id="menuCatalogos"
+                                       role="button"
+                                       data-bs-toggle="dropdown"
+                                       aria-expanded="false">
+                                        Catálogos
+                                    </a>
+
+                                    <ul class="dropdown-menu"
+                                        aria-labelledby="menuCatalogos">
+
+                                        <li>
+                                            <a class="dropdown-item"
+                                               asp-area=""
+                                               asp-controller="Productos"
+                                               asp-action="Index">
+                                                Productos
+                                            </a>
+                                        </li>
+
+                                        <li>
+                                            <a class="dropdown-item"
+                                               asp-area=""
+                                               asp-controller="Ubicaciones"
+                                               asp-action="Index">
+                                                Ubicaciones
+                                            </a>
+                                        </li>
+
+                                    </ul>
+
+                                </li>
+                            }
                         }
 
                         <!-- PRIVACIDAD -->

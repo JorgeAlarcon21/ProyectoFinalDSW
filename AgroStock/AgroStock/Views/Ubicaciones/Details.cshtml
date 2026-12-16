@@ -1,0 +1,44 @@
+﻿@model AgroStock.ViewModels.CatalogoDetalleViewModel
+
+@{
+    ViewData["Title"] = "Detalle de la ubicación";
+}
+
+<div class="container mt-4">
+
+    <h2 class="fw-bold text-success">Detalle de la ubicación</h2>
+    <p class="text-muted">Información de la ubicación y sus lotes.</p>
+
+    <div class="card shadow-sm mb-4">
+
+        <div class="card-header bg-success text-white">
+            <h5 class="mb-0">Ubicación: @Model.Nombre</h5>
+        </div>
+
+        <div class="card-body">
+
+            <dl class="row">
+                <dt class="col-sm-4">Nombre</dt>
+                <dd class="col-sm-8">@Model.Nombre</dd>
+
+                <dt class="col-sm-4">Lotes asociados</dt>
+                <dd class="col-sm-8">@Model.CantidadLotes</dd>
+
+                <dt class="col-sm-4">Stock total</dt>
+                <dd class="col-sm-8 fw-bold">@Model.StockTotal.ToString("N2") kg</dd>
+            </dl>
+
+            <h6 class="fw-bold mt-4">Lotes en la ubicación</h6>
+            <partial name="_LotesAsociados" model="Model"
+                     view-data='new ViewDataDictionary(ViewData) { { "Columna", "producto" } }' />
+
+            <hr />
+
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">Editar</a>
+            <a asp-action="Index" class="btn btn-secondary">Volver al listado</a>
+
+        </div>
+
+    </div>
+
+</div>

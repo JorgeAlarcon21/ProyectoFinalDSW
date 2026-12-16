@@ -1,5 +1,233 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
+﻿@model AgroStock.ViewModels.ReporteStockViewModel
+
 @{
+    ViewData["Title"] = "Reportes de stock";
+
+    // Parametros comunes para conservar los filtros en la paginacion
+    Dictionary<string, string> ConPagina(int pagina)
+    {
+        var d = new Dictionary<string, string>
+        {
+            ["agrupar"] = Model.Agrupar,
+            ["pagina"] = pagina.ToString()
+        };
+
+        if (Model.IdProducto.HasValue) d["idProducto"] = Model.IdProducto.Value.ToString();
+        if (Model.IdUbicacion.HasValue) d["idUbicacion"] = Model.IdUbicacion.Value.ToString();
+        if (Model.Calidad != null) d["calidad"] = Model.Calidad;
+        if (Model.Estado != null) d["estado"] = Model.Estado;
+
+        return d;
+    }
 }
+
+<div class="container mt-4">
+
+    <h2 class="fw-bold text-success">Reportes de stock</h2>
+    <p class="text-muted">
+        Stock agrupado por producto, ubicación o calidad. Los filtros se aplican antes de agrupar.
+    </p>
+
+    <!-- FILTROS -->
+    <div class="card shadow-sm mb-4">
+
+        <div class="card-header bg-success text-white">
+            <h5 class="mb-0">Filtros del reporte</h5>
+        </div>
+
+        <div class="card-body">
+
+            <form asp-action="Index" method="get">
+
+                <div class="row">
+
+                    <div class="col-md-4 mb-3">
+                        <label for="agrupar" class="form-label fw-bold">Agrupar por</label>
+                        <select id="agrupar" name="agrupar" class="form-select">
+                            <option value="producto" selected="@(Model.Agrupar == "producto")">Producto</option>
+                            <option value="ubicacion" selected="@(Model.Agrupar == "ubicacion")">Ubicación</option>
+                            <option value="calidad" selected="@(Model.Agrupar == "calidad")">Calidad</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                        <label for="idProducto" class="form-label fw-bold">Producto</label>
+                        <select id="idProducto" name="idProducto" asp-items="Model.Productos" class="form-select">
+                            <option value="">Todos los productos</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                        <label for="idUbicacion" class="form-label fw-bold">Ubicación</label>
+                        <select id="idUbicacion" name="idUbicacion" asp-items="Model.Ubicaciones" class="form-select">
+                            <option value="">Todas las ubicaciones</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                        <label for="calidad" class="form-label fw-bold">Calidad</label>
+                        <select id="calidad" name="calidad" class="form-select">
+                            <option value="">Todas</option>
+                            <option value="Codex" selected="@(Model.Calidad == "Codex")">Codex</option>
+                            <option value="Europa" selected="@(Model.Calidad == "Europa")">Europa</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                        <label for="estado" class="form-label fw-bold">Estado</label>
+                        <select id="estado" name="estado" class="form-select">
+                            <option value="">Todos</option>
+                            <option value="MP" selected="@(Model.Estado == "MP")">Materia prima (MP)</option>
+                            <option value="PT" selected="@(Model.Estado == "PT")">Producto terminado (PT)</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-4 mb-3 d-flex align-items-end gap-2">
+                        <button type="submit" class="btn btn-success">Generar reporte</button>
+                        <a asp-action="Index" class="btn btn-outline-secondary">Limpiar</a>
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    <!-- RESUMEN DEL CONJUNTO FILTRADO -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100 border-success">
+                <div class="card-body">
+                    <div class="text-muted small">Stock total filtrado</div>
+                    <div class="fs-4 fw-bold text-success">@Model.StockTotal.ToString("N2") kg</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted small">Lotes incluidos</div>
+                    <div class="fs-4 fw-bold">@Model.TotalLotes</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted small">Grupos (@Model.TituloGrupo.ToLower())</div>
+                    <div class="fs-4 fw-bold">@Model.TotalGrupos</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- RESULTADOS -->
+    <div class="card shadow-sm">
+
+        <div class="card-header bg-success text-white">
+            <h5 class="mb-0">Stock por @Model.TituloGrupo.ToLower()</h5>
+        </div>
+
+        <div class="card-body">
+
+            <div class="table-responsive">
+
+                <table class="table table-striped table-hover align-middle">
+
+                    <thead class="table-dark">
+                        <tr>
+                            <th>@Model.TituloGrupo</th>
+                            <th class="text-center">Lotes</th>
+                            <th class="text-end">Stock (kg)</th>
+                            <th style="min-width: 180px;">% del total</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @if (Model.Filas.Count == 0)
+                        {
+                            <tr>
+                                <td colspan="4" class="text-center text-muted py-4">
+                                    No hay lotes que cumplan los filtros seleccionados.
+                                </td>
+                            </tr>
+                        }
+                        else
+                        {
+                            @foreach (var fila in Model.Filas)
+                            {
+                                <tr>
+                                    <td class="fw-bold">@fila.Grupo</td>
+                                    <td class="text-center">@fila.CantidadLotes</td>
+                                    <td class="text-end fw-bold">@fila.Stock.ToString("N2")</td>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <div class="progress flex-grow-1" style="height: 8px;"
+                                                 role="progressbar" aria-label="Porcentaje"
+                                                 aria-valuenow="@fila.Porcentaje" aria-valuemin="0" aria-valuemax="100">
+                                                <div class="progress-bar bg-success"
+                                                     style="width: @fila.Porcentaje.ToString(System.Globalization.CultureInfo.InvariantCulture)%"></div>
+                                            </div>
+                                            <span class="small text-muted">@fila.Porcentaje.ToString("N2")%</span>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+
+                    @if (Model.Filas.Count > 0)
+                    {
+                        <tfoot class="table-light">
+                            <tr>
+                                <th>Total (todas las páginas)</th>
+                                <th class="text-center">@Model.TotalLotes</th>
+                                <th class="text-end">@Model.StockTotal.ToString("N2")</th>
+                                <th>100%</th>
+                            </tr>
+                        </tfoot>
+                    }
+
+                </table>
+
+            </div>
+
+            <!-- PAGINACION (conserva los filtros) -->
+            <div class="d-flex justify-content-between align-items-center flex-wrap mt-3">
+
+                <p class="text-muted mb-2">
+                    Página @Model.PaginaActual de @Model.TotalPaginas
+                    | Total: @Model.TotalGrupos resultados
+                </p>
+
+                <nav aria-label="Paginación del reporte">
+                    <ul class="pagination mb-2">
+                        <li class="page-item @(Model.PaginaActual <= 1 ? "disabled" : "")">
+                            <a class="page-link" asp-action="Index"
+                               asp-all-route-data="ConPagina(Model.PaginaActual - 1)">Anterior</a>
+                        </li>
+
+                        @for (int i = 1; i <= Model.TotalPaginas; i++)
+                        {
+                            <li class="page-item @(i == Model.PaginaActual ? "active" : "")">
+                                <a class="page-link" asp-action="Index"
+                                   asp-all-route-data="ConPagina(i)">@i</a>
+                            </li>
+                        }
+
+                        <li class="page-item @(Model.PaginaActual >= Model.TotalPaginas ? "disabled" : "")">
+                            <a class="page-link" asp-action="Index"
+                               asp-all-route-data="ConPagina(Model.PaginaActual + 1)">Siguiente</a>
+                        </li>
+                    </ul>
+                </nav>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
