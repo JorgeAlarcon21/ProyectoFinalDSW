@@ -1,0 +1,37 @@
+﻿@model AgroStock.ViewModels.ProductoFormViewModel
+
+@{
+    ViewData["Title"] = "Registrar producto";
+}
+
+<div class="container mt-4">
+
+    <h2 class="fw-bold text-success">Registrar producto</h2>
+    <p class="text-muted">Complete los datos para incorporar un producto al catálogo.</p>
+
+    <div class="card shadow-sm form-card">
+
+        <div class="card-header bg-success text-white">
+            <h5 class="mb-0">Datos del producto</h5>
+        </div>
+
+        <div class="card-body">
+            <form asp-action="Create" method="post">
+
+                <partial name="_Form" model="Model" />
+
+                <hr />
+
+                <button type="submit" class="btn btn-success">Registrar producto</button>
+                <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
+
+            </form>
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

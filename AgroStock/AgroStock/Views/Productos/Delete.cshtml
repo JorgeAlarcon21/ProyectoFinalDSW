@@ -1,0 +1,72 @@
+﻿@model AgroStock.ViewModels.CatalogoDetalleViewModel
+
+@{
+    ViewData["Title"] = "Eliminar producto";
+}
+
+<div class="container mt-4">
+
+    <h2 class="fw-bold text-danger">Eliminar producto</h2>
+    <p class="text-muted">Confirme la eliminación del producto seleccionado.</p>
+
+    @if (Model.PuedeEliminarse)
+    {
+        <div class="alert alert-warning">
+            <strong>Advertencia:</strong>
+            Esta operación eliminará permanentemente el producto del catálogo. No se podrá deshacer.
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-danger">
+            <strong>No se puede eliminar:</strong>
+            el producto tiene @Model.CantidadLotes lote(s) asociado(s).
+            Reasigne o elimine esos lotes antes de eliminar el producto.
+        </div>
+    }
+
+    <div class="card shadow-sm">
+
+        <div class="card-header bg-danger text-white">
+            <h5 class="mb-0">Producto: @Model.Nombre</h5>
+        </div>
+
+        <div class="card-body">
+
+            <dl class="row">
+                <dt class="col-sm-4">Nombre</dt>
+                <dd class="col-sm-8">@Model.Nombre</dd>
+
+                <dt class="col-sm-4">Descripción</dt>
+                <dd class="col-sm-8">
+                    @(string.IsNullOrWhiteSpace(Model.Descripcion) ? "Sin descripción" : Model.Descripcion)
+                </dd>
+
+                <dt class="col-sm-4">Lotes asociados</dt>
+                <dd class="col-sm-8">@Model.CantidadLotes</dd>
+            </dl>
+
+            @if (!Model.PuedeEliminarse)
+            {
+                <partial name="_LotesAsociados" model="Model"
+                         view-data='new ViewDataDictionary(ViewData) { { "Columna", "ubicacion" } }' />
+            }
+
+            <hr />
+
+            <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+
+                @if (Model.PuedeEliminarse)
+                {
+                    <button type="submit" class="btn btn-danger">Confirmar eliminación</button>
+                }
+
+                <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
