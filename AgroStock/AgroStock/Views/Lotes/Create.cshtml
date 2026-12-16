@@ -1,0 +1,190 @@
+﻿@model AgroStock.ViewModels.LoteFormViewModel
+
+@{
+    ViewData["Title"] = "Registrar lote";
+}
+
+<div class="container mt-4">
+
+    <h2 class="fw-bold text-success">
+        Registrar nuevo lote
+    </h2>
+
+    <p class="text-muted">
+        Complete los datos para incorporar un lote al inventario.
+    </p>
+
+    <div class="card shadow-sm">
+
+        <div class="card-header bg-success text-white">
+            <h5 class="mb-0">Datos del lote</h5>
+        </div>
+
+        <div class="card-body">
+
+            <form asp-action="Create" method="post">
+
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger mb-3"></div>
+
+                <div class="row">
+
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="CodigoLote"
+                               class="form-label fw-bold"></label>
+
+                        <input asp-for="CodigoLote"
+                               class="form-control"
+                               placeholder="Ejemplo: LT-005" />
+
+                        <span asp-validation-for="CodigoLote"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="IdProducto"
+                               class="form-label fw-bold"></label>
+
+                        <select asp-for="IdProducto"
+                                asp-items="ViewBag.Productos"
+                                class="form-select">
+                            <option value="">
+                                Seleccione un producto
+                            </option>
+                        </select>
+
+                        <span asp-validation-for="IdProducto"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="IdUbicacion"
+                               class="form-label fw-bold"></label>
+
+                        <select asp-for="IdUbicacion"
+                                asp-items="ViewBag.Ubicaciones"
+                                class="form-select">
+                            <option value="">
+                                Seleccione una ubicación
+                            </option>
+                        </select>
+
+                        <span asp-validation-for="IdUbicacion"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="FechaIngreso"
+                               class="form-label fw-bold"></label>
+
+                        <input asp-for="FechaIngreso"
+                               type="date"
+                               class="form-control" />
+
+                        <span asp-validation-for="FechaIngreso"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="UltimaFumigacion"
+                               class="form-label fw-bold"></label>
+
+                        <input asp-for="UltimaFumigacion"
+                               type="date"
+                               class="form-control" />
+
+                        <span asp-validation-for="UltimaFumigacion"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Calidad"
+                               class="form-label fw-bold"></label>
+
+                        <select asp-for="Calidad"
+                                class="form-select">
+                            <option value="">
+                                Seleccione la calidad
+                            </option>
+                            <option value="Codex">Codex</option>
+                            <option value="Europa">Europa</option>
+                        </select>
+
+                        <span asp-validation-for="Calidad"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Estado"
+                               class="form-label fw-bold"></label>
+
+                        <select asp-for="Estado"
+                                class="form-select">
+                            <option value="">
+                                Seleccione el estado
+                            </option>
+                            <option value="MP">
+                                Materia prima (MP)
+                            </option>
+                            <option value="PT">
+                                Producto terminado (PT)
+                            </option>
+                        </select>
+
+                        <span asp-validation-for="Estado"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Stock"
+                               class="form-label fw-bold"></label>
+
+                        <input asp-for="Stock"
+                               type="number"
+                               min="0"
+                               step="0.01"
+                               class="form-control"
+                               placeholder="0.00" />
+
+                        <span asp-validation-for="Stock"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="col-12 mb-3">
+                        <label asp-for="Comentarios"
+                               class="form-label fw-bold"></label>
+
+                        <textarea asp-for="Comentarios"
+                                  class="form-control"
+                                  rows="3"
+                                  placeholder="Observaciones adicionales"></textarea>
+
+                        <span asp-validation-for="Comentarios"
+                              class="text-danger"></span>
+                    </div>
+
+                </div>
+
+                <hr />
+
+                <button type="submit"
+                        class="btn btn-success">
+                    Registrar lote
+                </button>
+
+                <a asp-action="Index"
+                   class="btn btn-secondary">
+                    Cancelar
+                </a>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

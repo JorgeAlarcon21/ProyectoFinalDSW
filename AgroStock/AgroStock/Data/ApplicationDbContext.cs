@@ -1,4 +1,5 @@
-﻿using AgroStock.Models;
+﻿
+using AgroStock.Models;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
@@ -16,11 +17,18 @@ namespace AgroStock.Data
         public DbSet<Ubicacion> Ubicaciones { get; set; }
         public DbSet<Lote> Lotes { get; set; }
 
+        // NUEVAS ENTIDADES DE SALIDAS
+        public DbSet<Salida> Salidas { get; set; }
+        public DbSet<SalidaDetalle> SalidaDetalles { get; set; }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
 
+            // ==========================================
             // PRODUCTO
+            // ==========================================
+
             modelBuilder.Entity<Producto>(entity =>
             {
                 entity.ToTable("Producto");
@@ -40,7 +48,10 @@ namespace AgroStock.Data
                     .HasDatabaseName("UQ_Producto_Nombre");
             });
 
+            // ==========================================
             // UBICACION
+            // ==========================================
+
             modelBuilder.Entity<Ubicacion>(entity =>
             {
                 entity.ToTable("Ubicacion");
@@ -57,7 +68,10 @@ namespace AgroStock.Data
                     .HasDatabaseName("UQ_Ubicacion_Nombre");
             });
 
+            // ==========================================
             // LOTE
+            // ==========================================
+
             modelBuilder.Entity<Lote>(entity =>
             {
                 entity.ToTable("Lote", table =>
@@ -125,6 +139,110 @@ namespace AgroStock.Data
 
                 entity.HasIndex(l => l.IdUbicacion)
                     .HasDatabaseName("IX_Lote_IdUbicacion");
+            });
+
+            // ==========================================
+            // SALIDA - CABECERA
+            // ==========================================
+
+            modelBuilder.Entity<Salida>(entity =>
+            {
+                entity.ToTable("Salida", table =>
+                {
+                    table.HasCheckConstraint(
+                        "CK_Salida_TotalCantidad",
+                        "[TotalCantidad] > 0");
+                });
+
+                entity.HasKey(s => s.IdSalida)
+                    .HasName("PK_Salida");
+
+                entity.Property(s => s.FechaSalida)
+                    .IsRequired()
+                    .HasColumnType("datetime2");
+
+                entity.Property(s => s.IdUsuario)
+                    .IsRequired()
+                    .HasMaxLength(450);
+
+                entity.Property(s => s.Observaciones)
+                    .HasMaxLength(250);
+
+                entity.Property(s => s.TotalCantidad)
+                    .HasPrecision(18, 2);
+
+                entity.HasOne<ApplicationUser>()
+                    .WithMany()
+                    .HasForeignKey(s => s.IdUsuario)
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .HasConstraintName("FK_Salida_Usuario");
+
+                entity.HasIndex(s => s.FechaSalida)
+                    .HasDatabaseName("IX_Salida_FechaSalida");
+
+                entity.HasIndex(s => s.IdUsuario)
+                    .HasDatabaseName("IX_Salida_IdUsuario");
+            });
+
+            // ==========================================
+            // SALIDA DETALLE
+            // ==========================================
+
+            modelBuilder.Entity<SalidaDetalle>(entity =>
+            {
+                entity.ToTable("SalidaDetalle", table =>
+                {
+                    table.HasCheckConstraint(
+                        "CK_SalidaDetalle_Cantidad",
+                        "[Cantidad] > 0");
+
+                    table.HasCheckConstraint(
+                        "CK_SalidaDetalle_StockAnterior",
+                        "[StockAnterior] >= 0");
+
+                    table.HasCheckConstraint(
+                        "CK_SalidaDetalle_StockPosterior",
+                        "[StockPosterior] >= 0");
+
+                    table.HasCheckConstraint(
+                        "CK_SalidaDetalle_StockConsistente",
+                        "[StockPosterior] = [StockAnterior] - [Cantidad]");
+                });
+
+                entity.HasKey(d => d.IdSalidaDetalle)
+                    .HasName("PK_SalidaDetalle");
+
+                entity.Property(d => d.Cantidad)
+                    .HasPrecision(12, 2);
+
+                entity.Property(d => d.StockAnterior)
+                    .HasPrecision(12, 2);
+
+                entity.Property(d => d.StockPosterior)
+                    .HasPrecision(12, 2);
+
+                entity.HasOne(d => d.Salida)
+                    .WithMany(s => s.Detalles)
+                    .HasForeignKey(d => d.IdSalida)
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .HasConstraintName("FK_SalidaDetalle_Salida");
+
+                entity.HasOne(d => d.Lote)
+                    .WithMany()
+                    .HasForeignKey(d => d.IdLote)
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .HasConstraintName("FK_SalidaDetalle_Lote");
+
+                entity.HasIndex(d => new
+                {
+                    d.IdSalida,
+                    d.IdLote
+                })
+                    .IsUnique()
+                    .HasDatabaseName("UQ_SalidaDetalle_Salida_Lote");
+
+                entity.HasIndex(d => d.IdLote)
+                    .HasDatabaseName("IX_SalidaDetalle_IdLote");
             });
         }
     }
