@@ -1,0 +1,17 @@
+﻿@model AgroStock.ViewModels.UbicacionFormViewModel
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+<input type="hidden" asp-for="IdUbicacion" />
+
+<div class="mb-3">
+    <label asp-for="Nombre" class="form-label fw-bold"></label>
+    <input asp-for="Nombre"
+           class="form-control"
+           maxlength="100"
+           autofocus
+           placeholder="Ejemplo: Almacén Central" />
+    <span asp-validation-for="Nombre" class="text-danger"></span>
+    <div class="form-text">Obligatorio y único. Máximo 100 caracteres.</div>
+</div>
+

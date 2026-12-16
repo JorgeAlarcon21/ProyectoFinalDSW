@@ -1,4 +1,4 @@
-html {
+﻿html {
   font-size: 14px;
 }
 
@@ -28,4 +28,68 @@ body {
 
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
   text-align: start;
+}
+
+/* =============================================
+   AGROSTOCK - ESTILOS COMUNES
+   ============================================= */
+
+:root {
+  --agro-verde: #198754;
+  --agro-verde-oscuro: #14532d;
+}
+
+/* Foco accesible en el tono del sistema */
+.btn:focus, .btn:active:focus, .form-control:focus, .form-select:focus, .form-check-input:focus {
+  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem rgba(25, 135, 84, .45);
+}
+
+/* Menu principal: enlace activo */
+.navbar-dark .nav-link.active {
+  border-bottom: 2px solid #fff;
+}
+
+/* Portada */
+.hero-agro {
+  background: linear-gradient(135deg, var(--agro-verde-oscuro), var(--agro-verde));
+}
+
+.modulo-card {
+  border-top: 3px solid var(--agro-verde);
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+
+.modulo-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 .5rem 1rem rgba(0, 0, 0, .08) !important;
+}
+
+/* Formularios de catalogos con ancho comodo */
+.form-card {
+  max-width: 720px;
+}
+
+/* Tablas */
+.table thead th {
+  white-space: nowrap;
+}
+
+.pagination .page-item.active .page-link {
+  background-color: var(--agro-verde);
+  border-color: var(--agro-verde);
+}
+
+.pagination .page-link {
+  color: var(--agro-verde);
+}
+
+/* Mensajes de validacion */
+.field-validation-error {
+  display: block;
+  font-size: .875rem;
+  margin-top: .25rem;
+}
+
+.input-validation-error {
+  border-color: #dc3545;
 }

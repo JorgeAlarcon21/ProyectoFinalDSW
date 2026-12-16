@@ -1,8 +1,95 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "Inicio";
+    var esAdmin = User.IsInRole("Administrador");
+    var autenticado = User.Identity?.IsAuthenticated == true;
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<section class="hero-agro rounded-3 p-4 p-md-5 mb-4 text-white shadow-sm">
+    <h1 class="display-6 fw-bold">AgroStock</h1>
+    <p class="lead mb-0">
+        Sistema de gestión de inventario de lotes agroindustriales:
+        registro de lotes, consultas de disponibilidad, salidas de stock y reportes.
+    </p>
+
+    @if (!autenticado)
+    {
+        <div class="mt-4 d-flex gap-2 flex-wrap">
+            <a class="btn btn-light text-success fw-semibold"
+               asp-area="Identity" asp-page="/Account/Login">Iniciar sesión</a>
+            <a class="btn btn-outline-light"
+               asp-area="Identity" asp-page="/Account/Register">Registrarse</a>
+        </div>
+    }
+</section>
+
+@if (autenticado)
+{
+    <h2 class="h5 fw-bold text-success mb-3">Módulos del sistema</h2>
+
+    <div class="row g-3">
+
+        <div class="col-sm-6 col-lg-4">
+            <div class="card modulo-card h-100 shadow-sm">
+                <div class="card-body">
+                    <h3 class="h6 fw-bold">Lotes</h3>
+                    <p class="text-muted small">Listado y detalle de lotes del inventario.</p>
+                    <a asp-controller="Lotes" asp-action="Index" class="stretched-link">Ir a lotes</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-lg-4">
+            <div class="card modulo-card h-100 shadow-sm">
+                <div class="card-body">
+                    <h3 class="h6 fw-bold">Consultas</h3>
+                    <p class="text-muted small">Búsqueda de lotes con filtros y disponibilidad.</p>
+                    <a asp-controller="Consultas" asp-action="Index" class="stretched-link">Ir a consultas</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-lg-4">
+            <div class="card modulo-card h-100 shadow-sm">
+                <div class="card-body">
+                    <h3 class="h6 fw-bold">Salidas</h3>
+                    <p class="text-muted small">Historial de salidas de stock.</p>
+                    <a asp-controller="Salidas" asp-action="Index" class="stretched-link">Ir a salidas</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-lg-4">
+            <div class="card modulo-card h-100 shadow-sm">
+                <div class="card-body">
+                    <h3 class="h6 fw-bold">Reportes</h3>
+                    <p class="text-muted small">Stock por producto, ubicación y calidad.</p>
+                    <a asp-controller="Reportes" asp-action="Index" class="stretched-link">Ir a reportes</a>
+                </div>
+            </div>
+        </div>
+
+        @if (esAdmin)
+        {
+            <div class="col-sm-6 col-lg-4">
+                <div class="card modulo-card h-100 shadow-sm">
+                    <div class="card-body">
+                        <h3 class="h6 fw-bold">Productos</h3>
+                        <p class="text-muted small">Mantenimiento del catálogo de productos.</p>
+                        <a asp-controller="Productos" asp-action="Index" class="stretched-link">Ir a productos</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-sm-6 col-lg-4">
+                <div class="card modulo-card h-100 shadow-sm">
+                    <div class="card-body">
+                        <h3 class="h6 fw-bold">Ubicaciones</h3>
+                        <p class="text-muted small">Mantenimiento del catálogo de ubicaciones.</p>
+                        <a asp-controller="Ubicaciones" asp-action="Index" class="stretched-link">Ir a ubicaciones</a>
+                    </div>
+                </div>
+            </div>
+        }
+
+    </div>
+}

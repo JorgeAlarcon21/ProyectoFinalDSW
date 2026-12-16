@@ -1,0 +1,42 @@
+﻿@model AgroStock.ViewModels.CatalogoDetalleViewModel
+
+@{
+    // "producto" o "ubicacion": indica qué columna mostrar
+    var columna = ViewData["Columna"] as string ?? "producto";
+}
+
+@if (Model.Lotes.Count == 0)
+{
+    <p class="text-muted mb-0">No tiene lotes asociados.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-sm table-striped align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Código</th>
+                    <th>@(columna == "producto" ? "Producto" : "Ubicación")</th>
+                    <th>Calidad</th>
+                    <th>Estado</th>
+                    <th class="text-end">Stock (kg)</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var lote in Model.Lotes)
+                {
+                    <tr>
+                        <td>
+                            <a asp-controller="Lotes" asp-action="Details"
+                               asp-route-id="@lote.IdLote">@lote.CodigoLote</a>
+                        </td>
+                        <td>@(columna == "producto" ? lote.Producto?.Nombre : lote.Ubicacion?.Nombre)</td>
+                        <td>@lote.Calidad</td>
+                        <td>@lote.Estado</td>
+                        <td class="text-end">@lote.Stock.ToString("N2")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
